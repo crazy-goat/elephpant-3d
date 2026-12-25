@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-25
+
 ### Added
 
 - Generator of 3D-printable elePHPants in pure PHP, as `elephpant.phar`.
@@ -14,3 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 3MF files with filament numbers, and STL files.
 - Parallel calculation in several PHP processes.
 - Executable files for Linux (x86-64 and ARM64) with PHP inside. They run without an installed PHP.
+
+[Unreleased]: https://github.com/crazy-goat/elephpant-3d/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/crazy-goat/elephpant-3d/releases/tag/v0.1.0
