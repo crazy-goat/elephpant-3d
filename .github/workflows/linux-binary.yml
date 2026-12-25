@@ -1,0 +1,83 @@
+name: Linux binary (reusable)
+
+# Builds the phar and one executable file for each architecture, and tests them.
+# The artifacts are elephpant-phar and elephpant-linux-<architecture>.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: aarch64, os: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Build the phar
+        run: composer build
+
+      - name: Test the phar
+        run: composer test
+        env:
+          ELEPHPANT: elephpant.phar
+
+      # PHP changes only with the build script, so the compiled PHP comes from the cache.
+      - uses: actions/cache@v5
+        with:
+          path: |
+            build/spc
+            build/buildroot/bin/micro.sfx
+          key: micro-${{ matrix.arch }}-${{ hashFiles('bin/build-linux.sh') }}
+
+      - name: Build the executable
+        run: bin/build-linux.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Test the executable
+        run: composer test
+        env:
+          ELEPHPANT: elephpant-linux-${{ matrix.arch }}
+
+      # An empty image: no PHP, no shell and no C library.
+      - name: Run the executable in an empty container
+        run: |
+          set -euo pipefail
+          mkdir image
+          cp "elephpant-linux-${{ matrix.arch }}" image/elephpant
+          printf 'FROM scratch\nCOPY elephpant /elephpant\nWORKDIR /out\nENTRYPOINT ["/elephpant"]\n' > image/Dockerfile
+          docker build -t elephpant image
+          docker run --name elephpant elephpant -H 60 -c -t PHP -o /out/a.3mf
+          docker cp elephpant:/out/a.3mf .
+          unzip -t a.3mf
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: elephpant-linux-${{ matrix.arch }}
+          path: elephpant-linux-${{ matrix.arch }}
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.arch == 'x86_64'
+        with:
+          name: elephpant-phar
+          path: elephpant.phar
+          if-no-files-found: error

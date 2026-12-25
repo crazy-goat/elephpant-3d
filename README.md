@@ -7,8 +7,11 @@ It writes a 3MF or an STL file. The program is pure PHP and has no dependencies.
 
 ## Requirements
 
-- PHP 8.2 or newer, 64-bit, on Linux or macOS.
-- The `phar` extension, if you use `elephpant.phar`.
+On Linux, the files `elephpant-linux-x86_64` and `elephpant-linux-aarch64` have PHP inside. They need nothing else.
+
+For `elephpant.phar`:
+
+- PHP 8.2 or newer, 64-bit, on Linux or macOS, with the `phar` extension.
 - The `zlib` extension is optional. Without it, the 3MF file is not compressed.
 - The `opcache` extension is optional. It makes the program faster.
 
@@ -16,12 +19,21 @@ Windows is not tested.
 
 ## Installation
 
-Download `elephpant.phar` from the [latest release](https://github.com/crazy-goat/elephpant-3d/releases/latest).
+Download one file from the [latest release](https://github.com/crazy-goat/elephpant-3d/releases/latest):
+
+| File | Use it for |
+|---|---|
+| `elephpant.phar` | A computer with PHP |
+| `elephpant-linux-x86_64` | Linux without PHP, Intel or AMD processor |
+| `elephpant-linux-aarch64` | Linux without PHP, ARM processor |
+
 Then make the file executable:
 
 ```bash
 chmod +x elephpant.phar
 ```
+
+The file `checksums.txt` contains the SHA-256 checksums of the files.
 
 You can also run the program from a clone of this repository, without Composer:
 
