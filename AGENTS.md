@@ -7,6 +7,7 @@ Pure PHP generator of 3D-printable elePHPants. PHP 8.2+, no runtime dependencies
 ```bash
 composer install         # development tools only
 composer build           # elephpant.phar
+bin/build-linux.sh       # elephpant-linux-<architecture>, only on Linux; needs elephpant.phar
 composer test            # about 20 s on Apple Silicon
 composer lint            # bin/lint.sh: PHP-CS-Fixer, Rector, PHPStan, shellcheck
 composer lint-fix        # applies fixes first
@@ -28,6 +29,7 @@ ELEPHPANT=elephpant.phar composer test    # tests the phar in place of the sourc
 | `src/Mesh.php` | Triangle mesh of one part |
 | `src/Writer.php` | STL, 3MF and ZIP |
 | `src/Workers.php` | PHP processes for the parallel work |
+| `bin/build-linux.sh` | One executable file: `micro.sfx` from static-php-cli and the phar |
 
 ## Rules
 
@@ -36,6 +38,8 @@ ELEPHPANT=elephpant.phar composer test    # tests the phar in place of the sourc
   number of workers. Then compare the files with `cmp`. Also do not change the order of arithmetic operations.
 - **Do not turn on the JIT compiler on x86-64.** It gives meshes with missing pieces there (seen with PHP 8.5.4
   and 8.6.1). The test `testWorkersMakeTheSameModelAsOneProcess` finds this error only when it runs on x86-64.
+- The PHP settings of the worker processes are in `src/Workers.php` and, for the Linux executables, in
+  `bin/build-linux.sh`. Change both.
 - The order of triangles depends on the number of workers. Use `MeshReader::fingerprint()` to compare such models.
 - `Model::jumpBox()` contains the smile and the mouth. If you move them, move the box too.
 - `Model::body()` contains the ellipsoid and smooth-minimum formulas written out. It is the hottest code.

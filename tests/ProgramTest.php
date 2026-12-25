@@ -7,7 +7,7 @@ namespace CrazyGoat\Elephpant3d\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** Runs the program as a user does. Set ELEPHPANT to a phar file to test that file. */
+/** Runs the program as a user does. Set ELEPHPANT to a phar or to a Linux executable to test that file. */
 final class ProgramTest extends TestCase
 {
     private string $dir;
@@ -35,13 +35,20 @@ final class ProgramTest extends TestCase
         file_put_contents("$this->dir/log", '');
         $program = getenv('ELEPHPANT') ?: __DIR__ . '/../start.php';
         $process = proc_open(
-            [PHP_BINARY, '-d', 'xdebug.mode=off', ...$php, (string) realpath($program), ...$arguments],
+            [...(self::isExecutable() ? [] : [PHP_BINARY, '-d', 'xdebug.mode=off', ...$php]), (string) realpath($program), ...$arguments],
             [['file', '/dev/null', 'r'], ['file', "$this->dir/log", 'a'], ['file', "$this->dir/log", 'a']],
             $pipes,
             $this->dir,
         );
         self::assertIsResource($process);
         return [proc_close($process), (string) file_get_contents("$this->dir/log")];
+    }
+
+    /** Is the tested program one executable file with PHP inside? */
+    private static function isExecutable(): bool
+    {
+        $program = getenv('ELEPHPANT');
+        return $program && file_get_contents($program, length: 4) === "\x7fELF";
     }
 
     /**
@@ -112,6 +119,9 @@ final class ProgramTest extends TestCase
 
     public function testItWorksWithoutProcOpenAndZlib(): void
     {
+        if (self::isExecutable()) {
+            self::markTestSkipped('The PHP settings of the executable are fixed.');
+        }
         $options = ['-H', '40', '-c', '--step', '0.7'];
         $expected = MeshReader::fingerprint($this->make('a.3mf', [...$options, '--workers', '2']));
         $noProcess = $this->make('b.3mf', $options, ['-d', 'disable_functions=proc_open']);

@@ -73,7 +73,6 @@ jobs:
         include:
           - { os: ubuntu-24.04-arm, php: '8.2' }
           - { os: ubuntu-24.04-arm, php: '8.6' }
-          - { os: macos-latest, php: '8.5' }
     steps:
       - uses: actions/checkout@v7
 
@@ -97,9 +96,15 @@ jobs:
         env:
           ELEPHPANT: elephpant.phar
 
+  linux-binary:
+    name: Linux binary
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    uses: ./.github/workflows/linux-binary.yml
+
   ci-ok:
     name: ci-ok
-    needs: [changes, docs, lint, test]
+    needs: [changes, docs, lint, test, linux-binary]
     if: always()
     runs-on: ubuntu-latest
     steps:

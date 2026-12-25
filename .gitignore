@@ -3,6 +3,8 @@
 /.phpunit.cache/
 /.php-cs-fixer.cache
 /elephpant.phar
+/build/
+/elephpant-linux-*
 *.3mf
 *.stl
 

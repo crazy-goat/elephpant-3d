@@ -27,16 +27,8 @@ final class Workers
             return null;
         }
         $workers = new self();
-        // The JIT compiler gives wrong meshes on x86-64 (seen with PHP 8.5.4 and 8.6). The results on ARM are correct.
-        $jit = in_array(php_uname('m'), ['arm64', 'aarch64'], true) ? 'function' : 'disable';
+        $command = self::command($program);
         for ($i = 0; $i < $count; $i++) {
-            $command = [
-                PHP_BINARY, '-d', 'opcache.enable=1', '-d', 'opcache.enable_cli=1', '-d', "opcache.jit=$jit",
-                '-d', 'opcache.jit_buffer_size=64M',
-                '-d', 'xdebug.mode=off',                       // Xdebug makes the program slow and turns the JIT off
-                '-d', 'opcache.file_update_protection=0',      // or a phar built less than 2 s ago runs without opcache and JIT
-                '-d', 'display_errors=stderr', $program, '--worker',
-            ];
             $process = proc_open($command, [['pipe', 'r'], ['pipe', 'w'], STDERR], $io);
             if (!$process) {
                 throw new UserError('Cannot start a PHP process. Try --workers 1.');
@@ -45,6 +37,24 @@ final class Workers
             [$workers->processes[], $workers->in[], $workers->out[]] = [$process, $io[0], $io[1]];
         }
         return $workers;
+    }
+
+    /** @return list<string> */
+    private static function command(string $program): array
+    {
+        if (function_exists('micro_get_self_filename')) {
+            // The program is one executable file with PHP inside. bin/build-linux.sh puts the PHP settings into it.
+            return [micro_get_self_filename(), '--worker'];
+        }
+        // The JIT compiler gives wrong meshes on x86-64 (seen with PHP 8.5.4 and 8.6). The results on ARM are correct.
+        $jit = in_array(php_uname('m'), ['arm64', 'aarch64'], true) ? 'function' : 'disable';
+        return [
+            PHP_BINARY, '-d', 'opcache.enable=1', '-d', 'opcache.enable_cli=1', '-d', "opcache.jit=$jit",
+            '-d', 'opcache.jit_buffer_size=64M',
+            '-d', 'xdebug.mode=off',                           // Xdebug makes the program slow and turns the JIT off
+            '-d', 'opcache.file_update_protection=0',          // or a phar built less than 2 s ago runs without opcache and JIT
+            '-d', 'display_errors=stderr', $program, '--worker',
+        ];
     }
 
     public function count(): int

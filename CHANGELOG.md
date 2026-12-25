@@ -13,3 +13,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Height from 25 to 250 mm, one color or three colors, base, and text on the base.
 - 3MF files with filament numbers, and STL files.
 - Parallel calculation in several PHP processes.
+- Executable files for Linux (x86-64 and ARM64) with PHP inside. They run without an installed PHP.
