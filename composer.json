@@ -1,0 +1,51 @@
+{
+    "name": "crazy-goat/elephpant-3d",
+    "description": "Pure PHP command line generator of 3D-printable elePHPants (3MF and STL)",
+    "type": "project",
+    "keywords": ["elephpant", "php", "3d-printing", "3mf", "stl", "cli", "sdf", "marching-cubes"],
+    "homepage": "https://github.com/crazy-goat/elephpant-3d",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Crazy Goat",
+            "homepage": "https://github.com/crazy-goat"
+        }
+    ],
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "ext-zlib": "*",
+        "friendsofphp/php-cs-fixer": "^3",
+        "phpstan/phpstan": "^2",
+        "phpunit/phpunit": "^11.5",
+        "rector/rector": "^2"
+    },
+    "suggest": {
+        "ext-zlib": "Compresses the 3MF file",
+        "ext-opcache": "Makes the program faster"
+    },
+    "autoload": {
+        "psr-4": {
+            "CrazyGoat\\Elephpant3d\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CrazyGoat\\Elephpant3d\\Tests\\": "tests/"
+        }
+    },
+    "bin": ["bin/elephpant"],
+    "scripts": {
+        "build": "@php -d phar.readonly=0 build.php",
+        "test": "phpunit",
+        "lint": "bin/lint.sh",
+        "lint-fix": "bin/lint.sh --fix"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true
+    }
+}

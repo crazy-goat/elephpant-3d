@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test the phar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Build the phar
+        run: composer build
+
+      - name: Test the phar
+        run: composer test
+        env:
+          ELEPHPANT: elephpant.phar
+
+      - name: Checksum
+        run: sha256sum elephpant.phar > checksums.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phar
+          path: |
+            elephpant.phar
+            checksums.txt
+          if-no-files-found: error
+
+  release:
+    needs: build
+    permissions:
+      contents: write
+    uses: crazy-goat/.github/.github/workflows/release.yml@main
+
+  upload:
+    name: Add the phar to the release
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: phar
+
+      - name: Upload
+        run: gh release upload "$GITHUB_REF_NAME" elephpant.phar checksums.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

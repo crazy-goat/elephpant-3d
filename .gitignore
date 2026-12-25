@@ -1,0 +1,12 @@
+/vendor/
+/.idea/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/elephpant.phar
+*.3mf
+*.stl
+
+# Worktree process files (bin/worktree.sh)
+/findings.md
+/review.md
+/.env.worktree
