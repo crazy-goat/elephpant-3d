@@ -87,6 +87,7 @@ The command line mode of ElegooSlicer stops with an error when it reads the file
 | 60 mm, three colors, base | 1.1 s | 7.5 s |
 
 On x86-64, the program does not use the JIT compiler of PHP, because the compiler gives wrong meshes there.
+The Linux executables work without the JIT compiler too.
 
 ## Development
 

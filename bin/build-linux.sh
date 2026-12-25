@@ -7,14 +7,11 @@ cd "$(dirname "$0")/.."
 SPC_VERSION=3.0.1
 PHP_SERIES=8.5
 arch="$(uname -m)"
-# The JIT compiler of PHP gives wrong meshes on x86-64, see src/Workers.php.
 case "$arch" in
     x86_64)
-        sha256=5997fa626bd625b48e677fce87e5be64183b53f3ac8cb3445c8fa187a47dbdc0
-        jit=disable ;;
+        sha256=5997fa626bd625b48e677fce87e5be64183b53f3ac8cb3445c8fa187a47dbdc0 ;;
     aarch64)
-        sha256=9f1b71dcc4c9e163e61af52b55a2872403cc7d011426a7e3269ec8212c4fad25
-        jit=function ;;
+        sha256=9f1b71dcc4c9e163e61af52b55a2872403cc7d011426a7e3269ec8212c4fad25 ;;
     *) echo "Unknown architecture: $arch" >&2; exit 1 ;;
 esac
 [ "$(uname -s)" = Linux ] || { echo "Run this script on Linux." >&2; exit 1; }
@@ -31,11 +28,10 @@ if [ ! -f buildroot/bin/micro.sfx ]; then
     echo "$sha256  $archive" | sha256sum -c -
     tar -xzf "$archive"
     ./spc doctor --auto-fix --no-interaction
-    ./spc build:php "ctype,opcache,phar,zlib" --build-micro --dl-with-php="$PHP_SERIES" --dl-retry=3 --no-interaction
+    ./spc build:php "ctype,phar,zlib" --build-micro --dl-with-php="$PHP_SERIES" --dl-retry=3 --no-interaction
 fi
 
-./spc micro:combine "$phar" --output="$output" --no-interaction \
-    -I "opcache.enable=1" -I "opcache.enable_cli=1" -I "opcache.jit=$jit" -I "opcache.jit_buffer_size=64M" \
-    -I "opcache.file_update_protection=0" -I "display_errors=stderr"
+# Do not turn on OPcache here: with opcache.enable_cli=1, micro.sfx stops with a segmentation fault (PHP 8.5.14).
+./spc micro:combine "$phar" --output="$output" --no-interaction -I "display_errors=stderr"
 chmod +x "$output"
 ls -l "$output"
